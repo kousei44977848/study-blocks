@@ -101,32 +101,37 @@ function applySum(){$('actual').value=[...document.querySelectorAll('.smin')].re
 function saveBlock(){let rows=[...document.querySelectorAll('.subject-row')],subjects=rows.map(r=>({name:r.querySelector('.sname').value,minutes:+r.querySelector('.smin').value||0})).filter(x=>x.name);let actual=Math.max(0,+$('actual').value||0),d=day();d.blocks[selected]={...d.blocks[selected],subjects,actual};save();render();$('editor').innerHTML='<p class="sub">保存しました。</p>'}
 function chooseTimer(i){selected=i;let d=day(),[a,z]=range(d,i);remaining=5400;elapsedBefore=0;running=false;clearInterval(timer);$('timerBlock').textContent='Block '+(i+1)+' · 90分';updateClock()}
 function updateClock(){ $('clock').textContent=pad(Math.floor(remaining/60))+':'+pad(remaining%60);let dur=5400;$('timerProgress').style.width=(100*(1-remaining/dur))+'%'}
+let lastShownSecond=-1;
 function refreshTimerDisplay(){
  if(!running)return;
  const left=Math.max(0,remaining-Math.floor((Date.now()-startedAt)/1000));
- $('clock').textContent=pad(Math.floor(left/60))+':'+pad(left%60);
- $('timerProgress').style.width=(100*(1-left/5400))+'%';
+ if(left!==lastShownSecond){
+  lastShownSecond=left;
+  $('clock').textContent=pad(Math.floor(left/60))+':'+pad(left%60);
+  $('timerProgress').style.width=(100*(1-left/5400))+'%';
+ }
  if(left<=0){
-  remaining=0;running=false;clearInterval(timer);timer=null;
+  remaining=0;running=false;cancelAnimationFrame(timer);timer=null;
   updateClock();$('timerStatus').textContent='終了';
   if($('sound').checked)testSound();
+  return;
  }
+ timer=requestAnimationFrame(refreshTimerDisplay);
 }
 function startTimer(){
  if(running||remaining<=0)return;
- running=true;startedAt=Date.now();$('timerStatus').textContent='計測中';
- refreshTimerDisplay();timer=setInterval(refreshTimerDisplay,250);
+ running=true;startedAt=Date.now();lastShownSecond=-1;$('timerStatus').textContent='計測中';
+ timer=requestAnimationFrame(refreshTimerDisplay);
 }
 function pauseTimer(){
  if(!running)return;
- const now=Date.now();
- remaining=Math.max(0,remaining-Math.floor((now-startedAt)/1000));
- running=false;clearInterval(timer);timer=null;updateClock();
+ remaining=Math.max(0,remaining-Math.floor((Date.now()-startedAt)/1000));
+ running=false;cancelAnimationFrame(timer);timer=null;lastShownSecond=-1;updateClock();
  $('timerStatus').textContent=remaining===0?'終了':'一時停止';
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTimerDisplay()});
-window.addEventListener('pageshow',refreshTimerDisplay);
-window.addEventListener('focus',refreshTimerDisplay);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){lastShownSecond=-1;timer=requestAnimationFrame(refreshTimerDisplay)}});
+window.addEventListener('pageshow',()=>{if(running){lastShownSecond=-1;timer=requestAnimationFrame(refreshTimerDisplay)}});
+window.addEventListener('focus',()=>{if(running){lastShownSecond=-1;timer=requestAnimationFrame(refreshTimerDisplay)}});
 function stopTimer(){pauseTimer();let d=day(),planned=5400,used=Math.max(0,planned-remaining),minutes=Math.round(used/60);if(minutes>0){d.blocks[selected].actual=(+d.blocks[selected].actual||0)+minutes;save();render()}remaining=planned;updateClock();$('timerStatus').textContent='待機中'}
 function testSound(){try{let c=new(window.AudioContext||window.webkitAudioContext)();[0,.22,.44].forEach(t=>{let o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.12,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.16);o.start(c.currentTime+t);o.stop(c.currentTime+t+.17)})}catch(e){}}
 $('date').value=todayStr();$('reflection').addEventListener('input',()=>{day().reflection=$('reflection').value;save()});
