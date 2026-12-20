@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Blocks｜My Study Planner</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#243047;--muted:#718096;--line:#e5eaf2;--blue:#4776e6;--blue2:#eaf0ff;--green:#2d9b75;--orange:#f0a34a;--shadow:0 8px 28px #2538580d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:17px max(18px,calc((100% - 1050px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:19px;font-weight:800;letter-spacing:-.4px}.brand span{color:var(--blue)}button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.secondary{background:#f0f3f8;color:#46536a}button.ghost{background:transparent;color:var(--blue);padding:8px}
+main{max-width:1050px;margin:24px auto;padding:0 16px 50px}.topnav{display:flex;gap:8px}
+h1{font-size:25px;margin:10px 0 18px}.datebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}.datebar input{width:155px}
+input,select,textarea{border:1px solid var(--line);border-radius:9px;padding:10px;background:white;color:var(--ink)}textarea{width:100%;min-height:95px;resize:vertical}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px}.sub{color:var(--muted);font-size:13px}
+.settings{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:var(--muted);font-weight:650}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.section-title h2{font-size:17px;margin:0}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.block{border:1px solid var(--line);border-radius:13px;padding:13px;background:#fff}.block.done{border-color:#b8e3d3;background:#f5fcf9}.block.active{border-color:#91aaf4;background:#f7f9ff}
+.block-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.block-time{font-size:13px;color:var(--muted);font-weight:700}.block h3{margin:8px 0 5px;font-size:15px}.block p{margin:0 0 9px;color:var(--muted);font-size:12px}.block-actions{display:flex;gap:6px;flex-wrap:wrap}.block-actions button{font-size:12px;padding:7px 10px}.block-actions .secondary{background:#eef2f7}
+.timer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.clock{font-size:42px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums}.timer-controls{display:flex;gap:8px}.progress{height:9px;background:#edf1f7;border-radius:99px;overflow:hidden;margin-top:12px}.progress div{height:100%;background:var(--blue);width:0%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{min-width:0}.subject-row{display:grid;grid-template-columns:1fr 90px 34px;gap:7px;margin:8px 0}.subject-row button{background:#fceeee;color:#b44;padding:7px}
+.tag{background:var(--blue2);color:#4568c7;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:700}
+details summary{cursor:pointer;font-weight:700}.right{margin-left:auto}.notice{background:#fff8e9;color:#8a642b;border-radius:10px;padding:11px;font-size:12px;line-height:1.6}
+@media(max-width:650px){.stats{grid-template-columns:1fr 1fr}.blocks{grid-template-columns:1fr}.clock{font-size:34px}.card{padding:15px}header{padding:14px 16px}}
+</style></head>
+<body>
+<header><div class="brand">Study <span>Blocks</span></div><div class="topnav"><button class="secondary" onclick="scrollToId('today')">今日の記録</button><button class="secondary" onclick="scrollToId('review')">振り返り</button></div></header>
+<main>
+<h1>勉強チェックリスト</h1>
+<div class="datebar"><button class="secondary" onclick="shiftDate(-1)">‹</button><input id="date" type="date"><button class="secondary" onclick="shiftDate(1)">›</button><button class="secondary" onclick="today()">今日</button><span class="sub" id="weekday"></span></div>
+<section class="card">
+<div class="stats">
+<div class="stat"><small>今日の勉強時間</small><strong id="total">0時間00分</strong><span class="sub" id="targetLabel">目標 9時間</span></div>
+<div class="stat"><small>完了ブロック</small><strong id="doneCount">0/6</strong><span class="sub">目標枠数</span></div>
+<div class="stat"><small>現在の時間帯</small><strong id="currentBlock" style="font-size:17px">—</strong><span class="sub">時間帯の目安</span></div>
+</div>
+</section>
+<section class="card" id="today">
+<div class="section-title"><h2>時間帯の設定</h2><span class="tag">日付ごとに保存</span></div>
+<div class="settings">
+<div class="field"><label>1ブロックの時間</label><input value="90分（固定）" readonly></div>
+<div class="field"><label>ブロック数</label><input value="6枠（固定）" readonly></div>
+<div class="field"><label>合計勉強時間</label><input value="9時間" readonly></div>
+</div>
+<p class="sub">時間帯はチェックリストを整理するための見出しです。各時間帯に90分ブロックが2枠ずつあり、開始時刻は固定していません。好きなタイミングで取り組めます。</p>
+</section>
+<section class="card">
+<div class="section-title"><h2>時間帯別チェックリスト</h2><span class="sub" id="blockLength">90分 × 6枠</span></div>
+<div id="blocks"></div>
+</section>
+<section class="card">
+<div class="section-title"><h2>集中タイマー</h2><span class="tag" id="timerStatus">待機中</span></div>
+<div class="timer"><div><div class="sub" id="timerBlock">枠を選んでスタート</div><div class="clock" id="clock">90:00</div></div><div class="timer-controls"><button onclick="startTimer()">開始</button><button class="secondary" onclick="pauseTimer()">一時停止</button><button class="secondary" onclick="stopTimer()">終了</button></div></div>
+<div class="progress"><div id="timerProgress"></div></div>
+<p class="sub">途中で一時停止しても、終了時に実際の勉強時間を記録できます。</p>
+<div class="row"><label class="sub"><input id="sound" type="checkbox" checked> 終了音を鳴らす</label><button class="secondary" onclick="testSound()">試聴</button></div>
+</section>
+<section class="card">
+<div class="section-title"><h2>今日の振り返り</h2><span class="sub">入力内容は自動保存</span></div>
+<textarea id="reflection" placeholder="今日できたこと、改善したいこと、明日の目標など…"></textarea>
+</section>
+<section class="card">
+<div class="section-title"><h2>勉強内容を編集</h2><span class="sub" id="editingLabel">ブロックを選択してください</span></div>
+<div id="editor"><p class="sub">上のブロックの「内容を編集」から科目や学習内容を登録できます。</p></div>
+</section>
+<p class="notice">このアプリの記録は、現在使用しているブラウザ内に保存されます。別の端末・ブラウザとは自動同期されません。ブラウザのデータ削除前に、記録のバックアップを利用してください。</p>
+<div class="row"><button class="secondary" onclick="exportData()">記録をバックアップ</button><label class="secondary" style="padding:10px 14px;border-radius:10px;cursor:pointer">バックアップを読み込む<input type="file" accept="application/json" hidden onchange="importData(event)"></label><button class="ghost right" onclick="clearDay()">この日の記録を初期化</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), KEY='my-study-blocks-v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{}'), selected=0, timer=null, remaining=5400, running=false, startedAt=0, elapsedBefore=0;
+const pad=n=>String(n).padStart(2,'0'), todayStr=()=>{let d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+function mins(t){let [h,m]=t.split(':').map(Number);return h*60+m}
+function fmt(m){if(m===1440)return '24:00';return pad(Math.floor(m/60)%24)+':'+pad(m%60)}
+function day(){let k=$('date').value;if(!db[k])db[k]={start:'00:00',end:'00:00',target:6,blocks:[],reflection:''};let d=db[k];while(d.blocks.length<6)d.blocks.push({subjects:[],actual:0,done:false});if(d.blocks.length>6)d.blocks.length=6;d.target=6;return d}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function duration(d){let s=mins(d.start),e=mins(d.end);if(e<=s)e+=1440;return e-s}const SLOT_TIMES=[[0,90],[630,720],[720,810],[990,1080],[1080,1170],[1350,1440]];
+const PERIODS=[{name:'0:00 - 12:00',ids:[0,1]},{name:'12:00 - 18:00',ids:[2,3]},{name:'18:00 - 24:00',ids:[4,5]}];
+function range(d,i){return [0,90]}
+function render(){
+ let d=day();$('reflection').value=d.reflection||'';
+ let total=d.blocks.reduce((a,b)=>a+(+b.actual||0),0),done=d.blocks.filter(b=>b.done).length;
+ $('total').textContent=Math.floor(total/60)+'時間'+pad(total%60)+'分';$('doneCount').textContent=done+'/6';$('targetLabel').textContent='目標 9時間';
+ let date=new Date($('date').value+'T12:00:00');$('weekday').textContent=['日','月','火','水','木','金','土'][date.getDay()]+'曜日';
+ let now=new Date(),n=now.getHours()*60+now.getMinutes(),cur=n<720?'0:00〜12:00':n<1080?'12:00〜18:00':'18:00〜24:00';
+ $('blocks').innerHTML=PERIODS.map((period,pidx)=>`<div class="period-group" style="margin-bottom:18px"><div class="section-title" style="padding:4px 2px"><h3 style="font-size:15px;margin:0">${period.name}</h3><span class="sub">90分 × 2枠</span></div><div class="blocks">${period.ids.map(i=>{let b=d.blocks[i],actual=+b.actual||0;let subjects=b.subjects.map(x=>x.name).filter(Boolean).join('・')||'学習内容未設定';return `<article class="block ${b.done?'done':''}"><div class="block-head"><span class="block-time">90分ブロック</span><span class="tag">${b.done?'完了':actual+'分記録'}</span></div><h3>Block ${i+1}</h3><p>${esc(subjects)}</p><div class="block-actions"><button onclick="editBlock(${i})">内容を編集</button><button class="secondary" onclick="toggleDone(${i})">${b.done?'未完了に戻す':'完了にする'}</button><button class="secondary" onclick="chooseTimer(${i})">タイマー</button></div></article>`}).join('')}</div></div>`).join('');
+ $('currentBlock').textContent=cur;$('blockLength').textContent='90分 × 6枠';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveSettings(){let d=day(),s=$('start').value,e=$('end').value,t=+$('target').value;if(!s||!e||s===e){alert('開始時刻と終了時刻を確認してください。24時間設定では00:00を終了時刻にしてください。');return}d.start=s;d.end=e;let old=d.blocks;d.target=t;d.blocks=Array.from({length:t},(_,i)=>old[i]||{subjects:[],actual:0,done:false});save();render()}
+function shiftDate(v){let d=new Date($('date').value+'T12:00:00');d.setDate(d.getDate()+v);$('date').value=d.toISOString().slice(0,10);selected=0;render();$('editor').innerHTML='<p class="sub">上のブロックの「内容を編集」から科目や学習内容を登録できます。</p>'}
+function today(){$('date').value=todayStr();render()}
+function toggleDone(i){let d=day();d.blocks[i].done=!d.blocks[i].done;if(d.blocks[i].done&&d.blocks[i].actual===0)d.blocks[i].actual=90;save();render()}
+function editBlock(i){selected=i;let b=day().blocks[i];$('editingLabel').textContent='Block '+(i+1);let rows=b.subjects.map((x,j)=>subjectRow(x.name,x.minutes,j)).join('');
+ $('editor').innerHTML=`<div id="subjects">${rows}</div><div class="row"><button class="secondary" onclick="addSubject()">＋ 学習内容を追加</button><span class="sub" id="sum">内訳の合計 ${b.subjects.reduce((a,x)=>a+(+x.minutes||0),0)}分</span><button class="secondary" onclick="applySum()">内訳を記録時間に反映</button></div><div class="field" style="margin-top:14px;max-width:220px"><label>このBlockの実際の勉強時間（分）</label><input id="actual" type="number" min="0" value="${b.actual||0}"></div><p class="sub">教科別の時間入力は任意です。内訳の時間は二重に集計されません。</p><div class="row"><button onclick="saveBlock()">保存する</button><button class="secondary" onclick="render()">キャンセル</button></div>`;
+}
+function subjectRow(name='',minutes='',i=0){return `<div class="subject-row"><input class="sname" placeholder="例：数学／英文解釈" value="${esc(name)}"><input class="smin" type="number" min="0" placeholder="分" value="${minutes}"><button onclick="this.parentElement.remove();updateSum()">×</button></div>`}
+function addSubject(){ $('subjects').insertAdjacentHTML('beforeend',subjectRow());updateSum()}
+function updateSum(){let n=[...document.querySelectorAll('.smin')].reduce((a,x)=>a+(+x.value||0),0);$('sum').textContent='内訳の合計 '+n+'分'}
+function applySum(){$('actual').value=[...document.querySelectorAll('.smin')].reduce((a,x)=>a+(+x.value||0),0)}
+function saveBlock(){let rows=[...document.querySelectorAll('.subject-row')],subjects=rows.map(r=>({name:r.querySelector('.sname').value,minutes:+r.querySelector('.smin').value||0})).filter(x=>x.name);let actual=Math.max(0,+$('actual').value||0),d=day();d.blocks[selected]={...d.blocks[selected],subjects,actual};save();render();$('editor').innerHTML='<p class="sub">保存しました。</p>'}
+function chooseTimer(i){selected=i;let d=day(),[a,z]=range(d,i);remaining=5400;elapsedBefore=0;running=false;clearInterval(timer);$('timerBlock').textContent='Block '+(i+1)+' · 90分';updateClock()}
+function updateClock(){ $('clock').textContent=pad(Math.floor(remaining/60))+':'+pad(remaining%60);let dur=5400;$('timerProgress').style.width=(100*(1-remaining/dur))+'%'}
+function startTimer(){if(running)return;running=true;startedAt=Date.now();$('timerStatus').textContent='計測中';timer=setInterval(()=>{let passed=Math.floor((Date.now()-startedAt)/1000);remaining=Math.max(0,remaining-passed);startedAt=Date.now();updateClock();if(remaining<=0){pauseTimer();$('timerStatus').textContent='終了';if($('sound').checked)testSound();}},500)}
+function pauseTimer(){if(!running)return;running=false;clearInterval(timer);$('timerStatus').textContent='一時停止'}
+function stopTimer(){pauseTimer();let d=day(),planned=5400,used=Math.max(0,planned-remaining),minutes=Math.round(used/60);if(minutes>0){d.blocks[selected].actual=(+d.blocks[selected].actual||0)+minutes;save();render()}remaining=planned;updateClock();$('timerStatus').textContent='待機中'}
+function testSound(){try{let c=new(window.AudioContext||window.webkitAudioContext)();[0,.22,.44].forEach(t=>{let o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.12,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.16);o.start(c.currentTime+t);o.stop(c.currentTime+t+.17)})}catch(e){}}
+$('date').value=todayStr();$('reflection').addEventListener('input',()=>{day().reflection=$('reflection').value;save()});
+function scrollToId(id){$(id).scrollIntoView({behavior:'smooth'})}
+function clearDay(){if(confirm('この日の記録を初期化しますか？')){delete db[$('date').value];save();render();$('editor').innerHTML=''}}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='study-blocks-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(confirm('現在の記録にバックアップを読み込みますか？')){db={...db,...x};save();render()}}catch(err){alert('ファイルを読み込めませんでした')}};r.readAsText(f)}
+render();chooseTimer(0);
+</script></body></html>
