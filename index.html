@@ -79,11 +79,11 @@ const PERIODS=[{name:'0:00 - 12:00',ids:[0,1]},{name:'12:00 - 18:00',ids:[2,3]},
 function range(d,i){return [0,90]}
 function render(){
  let d=day();$('reflection').value=d.reflection||'';
- let total=d.blocks.reduce((a,b)=>a+(+b.actual||0),0),done=d.blocks.filter(b=>b.done).length;
+ let total=Math.round(d.blocks.reduce((a,b)=>a+(+b.actual||0),0)),done=d.blocks.filter(b=>b.done).length;
  $('total').textContent=Math.floor(total/60)+'時間'+pad(total%60)+'分';$('doneCount').textContent=done+'/6';$('targetLabel').textContent='目標 9時間';
  let date=new Date($('date').value+'T12:00:00');$('weekday').textContent=['日','月','火','水','木','金','土'][date.getDay()]+'曜日';
  let now=new Date(),n=now.getHours()*60+now.getMinutes(),cur=n<720?'0:00〜12:00':n<1080?'12:00〜18:00':'18:00〜24:00';
- $('blocks').innerHTML=PERIODS.map((period,pidx)=>`<div class="period-group" style="margin-bottom:18px"><div class="section-title" style="padding:4px 2px"><h3 style="font-size:15px;margin:0">${period.name}</h3><span class="sub">90分 × 2枠</span></div><div class="blocks">${period.ids.map(i=>{let b=d.blocks[i],actual=+b.actual||0;let subjects=b.subjects.map(x=>x.name).filter(Boolean).join('・')||'学習内容未設定';return `<article class="block ${b.done?'done':''}"><div class="block-head"><span class="block-time">90分ブロック</span><span class="tag">${b.done?'完了':actual+'分記録'}</span></div><h3>Block ${i+1}</h3><p>${esc(subjects)}</p><div class="block-actions"><button onclick="editBlock(${i})">内容を編集</button><button class="secondary" onclick="toggleDone(${i})">${b.done?'未完了に戻す':'完了にする'}</button><button class="secondary" onclick="chooseTimer(${i})">タイマー</button></div></article>`}).join('')}</div></div>`).join('');
+ $('blocks').innerHTML=PERIODS.map((period,pidx)=>`<div class="period-group" style="margin-bottom:18px"><div class="section-title" style="padding:4px 2px"><h3 style="font-size:15px;margin:0">${period.name}</h3><span class="sub">90分 × 2枠</span></div><div class="blocks">${period.ids.map(i=>{let b=d.blocks[i],actual=Math.floor(+b.actual||0);let subjects=b.subjects.map(x=>x.name).filter(Boolean).join('・')||'学習内容未設定';return `<article class="block ${b.done?'done':''}"><div class="block-head"><span class="block-time">90分ブロック</span><span class="tag">${b.done?'完了':actual+'分記録'}</span></div><h3>Block ${i+1}</h3><p>${esc(subjects)}</p><div class="block-actions"><button onclick="editBlock(${i})">内容を編集</button><button class="secondary" onclick="toggleDone(${i})">${b.done?'未完了に戻す':'完了にする'}</button><button class="secondary" onclick="chooseTimer(${i})">タイマー</button></div></article>`}).join('')}</div></div>`).join('');
  $('currentBlock').textContent=cur;$('blockLength').textContent='90分 × 6枠';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -107,7 +107,9 @@ function refreshTimerDisplay(){
  $('clock').textContent=pad(Math.floor(left/60))+':'+pad(left%60);
  $('timerProgress').style.width=(100*(1-left/5400))+'%';
  if(left<=0){
+  const elapsed=remaining;
   remaining=0;running=false;clearTimeout(timer);timer=null;
+  if(elapsed>0){const d=day();d.blocks[selected].actual=(+d.blocks[selected].actual||0)+elapsed/60;save();render();}
   updateClock();$('timerStatus').textContent='終了';
   if($('sound').checked)testSound();
   return;
@@ -121,8 +123,14 @@ function startTimer(){
 }
 function pauseTimer(){
  if(!running)return;
- remaining=Math.max(0,remaining-Math.floor((Date.now()-startedAt)/1000));
- running=false;clearTimeout(timer);timer=null;updateClock();
+ const elapsed=Math.min(remaining,Math.max(0,Math.floor((Date.now()-startedAt)/1000)));
+ remaining=Math.max(0,remaining-elapsed);
+ running=false;clearTimeout(timer);timer=null;
+ if(elapsed>0){
+  const d=day();d.blocks[selected].actual=(+d.blocks[selected].actual||0)+elapsed/60;
+  save();render();
+ }
+ updateClock();
  $('timerStatus').textContent=remaining===0?'終了':'一時停止';
 }
 document.addEventListener('visibilitychange',()=>{
@@ -134,7 +142,7 @@ window.addEventListener('pageshow',()=>{
 window.addEventListener('focus',()=>{
  if(running){clearTimeout(timer);refreshTimerDisplay()}
 });
-function stopTimer(){pauseTimer();let d=day(),planned=5400,used=Math.max(0,planned-remaining),minutes=Math.round(used/60);if(minutes>0){d.blocks[selected].actual=(+d.blocks[selected].actual||0)+minutes;save();render()}remaining=planned;updateClock();$('timerStatus').textContent='待機中'}
+function stopTimer(){if(running)pauseTimer();remaining=5400;updateClock();$('timerStatus').textContent='待機中'}
 function testSound(){try{let c=new(window.AudioContext||window.webkitAudioContext)();[0,.22,.44].forEach(t=>{let o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.12,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.16);o.start(c.currentTime+t);o.stop(c.currentTime+t+.17)})}catch(e){}}
 $('date').value=todayStr();$('reflection').addEventListener('input',()=>{day().reflection=$('reflection').value;save()});
 function scrollToId(id){$(id).scrollIntoView({behavior:'smooth'})}
