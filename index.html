@@ -50,9 +50,9 @@ details summary{cursor:pointer;font-weight:700}.right{margin-left:auto}.notice{b
 </section>
 <section class="card">
 <div class="section-title"><h2>集中タイマー</h2><span class="tag" id="timerStatus">待機中</span></div>
-<div class="timer"><div><div class="sub" id="timerBlock">枠を選んでスタート</div><div class="clock" id="clock">90:00</div></div><div class="timer-controls"><button onclick="startTimer()">開始</button><button class="secondary" onclick="pauseTimer()">一時停止</button><button class="secondary" onclick="stopTimer()">終了</button></div></div>
+<div class="timer"><div><div class="sub" id="timerBlock">枠を選んでスタート</div><div class="clock" id="clock">90:00</div></div><div class="timer-controls"><button onclick="startTimer()">開始</button><button class="secondary" onclick="pauseTimer()">一時停止・記録</button><button class="secondary" onclick="stopTimer()">終了して記録</button></div></div>
 <div class="progress"><div id="timerProgress"></div></div>
-<p class="sub">途中で一時停止しても、終了時に実際の勉強時間を記録できます。</p>
+<p class="sub">一時停止・終了を押した時点で、そこまでの勉強時間を今日の合計に加算します。再開すれば続きから計測できます。</p>
 <div class="row"><label class="sub"><input id="sound" type="checkbox" checked> 終了音を鳴らす</label><button class="secondary" onclick="testSound()">試聴</button></div>
 </section>
 <section class="card">
